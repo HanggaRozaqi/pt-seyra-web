@@ -35,6 +35,17 @@ class SecurityHeadersTest extends TestCase
         $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     }
 
+    public function test_mobile_navbar_uses_csp_safe_alpine_component(): void
+    {
+        $response = $this->get('/id/produk');
+
+        $response->assertOk();
+        $response->assertSee('x-data="navbar"', false);
+        $response->assertSee('@click="toggle"', false);
+        $response->assertSee('x-show="mobileMenuClosed"', false);
+        $response->assertDontSee('x-data="{ mobileMenuOpen: false }"', false);
+    }
+
     public function test_seyra_and_odoo_config_defaults_are_safe(): void
     {
         $this->assertSame('PT SEYRA', config('seyra.brand_name'));

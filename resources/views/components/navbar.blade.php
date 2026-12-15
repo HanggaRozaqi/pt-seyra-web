@@ -33,8 +33,8 @@
 @endphp
 
 <header
-    x-data="{ mobileMenuOpen: false }"
-    @keydown.escape.window="mobileMenuOpen = false"
+    x-data="navbar"
+    @keydown.escape.window="close"
     class="sticky top-0 z-50"
 >
     <div class="bg-seyra-navy-dark text-white">
@@ -141,12 +141,12 @@
                 <button
                     type="button"
                     class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-seyra-navy transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green"
-                    @click="mobileMenuOpen = ! mobileMenuOpen"
-                    :aria-expanded="mobileMenuOpen.toString()"
+                    @click="toggle"
+                    :aria-expanded="ariaExpanded"
                     aria-controls="mobile-navigation"
                     aria-label="{{ __('nav.actions.open_menu') }}"
                 >
-                    <svg x-show="! mobileMenuOpen" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <svg x-show="mobileMenuClosed" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75Zm0 5A.75.75 0 0 1 2.75 9h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 9.75Zm0 5a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
                     </svg>
                     <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -168,7 +168,7 @@
                     @php($active = $isActive($item['logical']))
                     <a
                         href="{{ LocalizedRoute::url($item['logical']) }}"
-                        @click="mobileMenuOpen = false"
+                        @click="close"
                         @if ($active) aria-current="page" @endif
                         class="flex items-center justify-between rounded-lg px-3 py-3 text-base font-semibold transition {{ $active ? 'bg-seyra-green/10 text-seyra-navy' : 'text-slate-700 hover:bg-slate-50 hover:text-seyra-navy' }}"
                     >
@@ -182,7 +182,7 @@
                 <div class="pt-3">
                     <a
                         href="{{ LocalizedRoute::url('rfq.create') }}"
-                        @click="mobileMenuOpen = false"
+                        @click="close"
                         class="inline-flex w-full items-center justify-center rounded-lg bg-seyra-green px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-seyra-green-dark"
                     >
                         {{ __('nav.actions.request_quotation') }}
