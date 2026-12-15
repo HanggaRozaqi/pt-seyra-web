@@ -1,7 +1,7 @@
 # Final Sitemap & Information Architecture — PT SEYRA Website
 
 **Document ID:** `IA-001`  
-**Status:** Approved for Milestone 1  
+**Status:** Approved for Milestone 1; bilingual routes, SEO metadata, corporate design system, Home, About Us, and preview pages implemented in Milestones 2–3. Database-backed product/legal content remains planned for Milestone 4.  
 **URL Strategy:** Explicit Locale Prefix (`/id` dan `/en`) dengan root `/` melakukan *302/canonical redirect* ke locale preferensi pengguna (default `/en` untuk *browser* internasional, `/id` untuk `Accept-Language: id`).
 
 ---
@@ -36,7 +36,7 @@
 ### B. Tentang Kami & Tata Kelola Legal (`/id/tentang-kami` & `/en/about-us`)
 1. **Company Overview:** Identitas PT SEYRA sebagai perusahaan perdagangan internasional komoditas rempah unggulan Indonesia.
 2. **Visi, Misi & Nilai Inti:** Integritas, Kepatuhan Regulasi, Konsistensi Mutu, Ketepatan Logistik.
-3. **Corporate & Legal Governance Card (Dinamis dari `company_settings`):**
+3. **Corporate & Legal Governance Card (Dinamis dari `company_settings`; sementara dari `config/seyra.php`):**
    - Nama Resmi Badan Usaha
    - Bidang Usaha Utama (KBLI `46319` — Perdagangan Besar Bahan Makanan & Minuman Hasil Pertanian Lainnya)
    - Status Dokumen Legal (Akta Pendirian, SK Kemenkumham, NIB OSS RBA, NPWP — ditampilkan sesuai status aktual: *Active / In Progress*)
@@ -48,3 +48,15 @@
 2. **Keunggulan Sumber (*Single-Origin Discipline*):** Penjelasan *Cinnamomum burmannii* dari koridor Kerinci–Sumatera Barat dan kontrol umur panen.
 3. **Protokol Lab & Pengendalian Risiko:** Pengujian kadar air (ISO 939), minyak atsiri (ISO 6571), logam berat (Timbal/Pb, Kadmium/Cd), Aflatoksin, dan *Salmonella* di lab terakreditasi KAN / ISO 17025.
 4. **Kesiapan Dokumen Ekspor & Logistik:** Daftar dokumen standar (*Commercial Invoice, Packing List, PEB, Certificate of Origin / COO, COA, Phytosanitary Certificate, B/L*) dan opsi Incoterms (`FOB`, `CIF`, `CFR`).
+
+---
+
+## 3. Status Implementasi Teknis (Milestone 2 & 3)
+
+- Seluruh 16 URL pada tabel di atas sudah terdaftar di `routes/web.php` dengan nama route `id.*` dan `en.*`; root `/` melakukan 302 ke locale terpilih (`LocaleRedirectController` + `ResolveUserLocaleAction`).
+- Prefix locale divalidasi oleh `SetLocaleMiddleware`. Prefix tidak didukung dan slug yang tertukar antarbahasa mengembalikan `404`.
+- `App\Support\LocalizedRoute` memetakan nama route logis ke URL lokal, termasuk parameter `{slug}` dan pembuatan tautan pengalih bahasa.
+- `App\Services\SeoService` dan `App\View\Components\SeoHead` memancarkan canonical, `hreflang` `id`/`en`/`x-default`, Open Graph, dan JSON-LD `Organization`.
+- Halaman About membaca `config('seyra.legal_governance')` dan merender label status melalui `App\Enums\LegalStatus` serta komponen `x-legal-status-badge`. Nilai default seluruh dokumen adalah `in_progress` (`GOV-001`).
+- Sumber data produk dan legal masih berupa konfigurasi/terjemahan statis; Milestone 4 akan menggantinya dengan tabel database dan panel admin tanpa mengubah kontrak route, `hreflang`, atau komponen badge.
+- Halaman preview Products, Product Detail, Quality & Export, RFQ, Privacy, dan Terms sudah tersedia sehingga tidak ada tautan mati pada demo pemangku kepentingan.

@@ -13,3 +13,14 @@
     --color-seyra-green-dark: #4B8D20;
     --color-seyra-slate: #475569;
 }
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    ::selection {
+        background-color: var(--color-seyra-green);
+        color: #ffffff;
+    }
+}

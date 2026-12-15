@@ -8,11 +8,27 @@ use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
 {
-    public function test_web_response_includes_enterprise_security_headers(): void
+    public function test_localized_web_response_includes_enterprise_security_headers(): void
+    {
+        $response = $this->get('/en');
+
+        $response->assertOk();
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->assertHeader('Content-Language', 'en');
+        $response->assertHeader(
+            'Content-Security-Policy',
+            "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; img-src 'self' data: https:; frame-src https://challenges.cloudflare.com; connect-src 'self'; base-uri 'self'; form-action 'self';"
+        );
+    }
+
+    public function test_root_redirect_includes_enterprise_security_headers(): void
     {
         $response = $this->get('/');
 
-        $response->assertOk();
+        $response->assertStatus(302);
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

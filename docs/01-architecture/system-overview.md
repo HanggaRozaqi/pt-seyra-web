@@ -1,7 +1,7 @@
 # System Architecture Overview — PT SEYRA Corporate & Export Platform
 
 **Document ID:** `ARCH-001`  
-**Status:** Approved for Milestone 1  
+**Status:** Milestone 1 foundation complete; Milestones 2–3 implemented (bilingual SEO engine, corporate design system, production Home & About Us). Milestones 4–5 remain planned.  
 **Target Stack:** Laravel 13 (`^13.17`), PHP 8.3+, Blade SSR + Tailwind CSS v4 + Alpine.js, PostgreSQL (primary) / MySQL / SQLite (local dev), Redis Queue, Odoo CRM (JSON-RPC).
 
 ---
@@ -80,3 +80,15 @@ sequenceDiagram
         Q->>DB: Increment attempts, retry with backoff (or failed)
     end
 ```
+
+---
+
+## 5. Implementasi Milestone 2 & 3 (Status per Sprint)
+
+- **Routing bilingual:** `routes/web.php` mendaftarkan 16 halaman `/id` dan `/en` beserta route name `{locale}.{logical}`. Root `/` kini ditangani `LocaleRedirectController` (302) berdasarkan cookie `seyra_locale` atau `Accept-Language`, lalu mengarah ke `/en` atau `/id`.
+- **Resolusi locale:** `App\Actions\ResolveUserLocaleAction` menangani prioritas cookie → `Accept-Language` → default `en`. `App\Http\Middleware\SetLocaleMiddleware` memvalidasi prefix locale, menetapkan locale aplikasi/Carbon, mengantrekan cookie `seyra_locale`, dan mengirim header `Content-Language`; prefix tak didukung menghasilkan `404`.
+- **Kontrak URL:** `App\Support\LocalizedRoute` menjadi satu-satunya pemetaan route logis (`home`, `about`, `products.index`, `products.show`, `quality`, `rfq.create`, `legal.privacy`, `legal.terms`) ke URL terlokalisasi, termasuk `switchUrl()` dan `alternates()`.
+- **SEO engine:** `App\Services\SeoService` membangun `App\DataTransferObjects\SeoMetaData` dengan canonical bebas query string, `hreflang` `id`/`en`/`x-default`, Open Graph, dan JSON-LD `Organization`. `App\View\Components\SeoHead` merender metadata tersebut melalui komponen Blade `x-seo-head`.
+- **Tata kelola legal:** `App\Enums\LegalStatus` (`active`, `in_progress`, `planned`) menjadi sumber label dan styling status. Halaman About membaca `config('seyra.legal_governance')` sehingga status dokumen tetap transparan dan anti-overclaim sampai migrasi database Milestone 4.
+- **Design system:** layout `resources/views/layouts/app.blade.php`, komponen navbar/footer/section header/trust strip/legal badge, dan halaman Home, About, Products, Quality, RFQ, Privacy, serta Terms telah dirender server-side dengan Tailwind CSS v4, Alpine.js, dan aset Vite.
+- **Verifikasi:** unit/feature tests mencakup seluruh route bilingual, SEO, status legal, dan security headers; quality gate terdiri dari Pint, Larastan Level 6, PHPUnit, dan build Vite.
