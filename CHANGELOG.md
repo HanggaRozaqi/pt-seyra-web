@@ -34,3 +34,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed internal technical references (`config/seyra.php`, `Milestone 4`, `GOV-001`) from public About Us governance copy.
 - Generated and integrated four local editorial photographs in `public/images/content/` (`hero-korintje-cinnamon.jpg`, `cinnamon-grades-assortment.jpg`, `kerinci-highland-origin.jpg`, `export-quality-inspection.jpg`) with explicit dimensions and lazy loading.
 - Streamlined Home, About Us, and Trust Strip layouts for cleaner visual hierarchy, lower text density, and smoother hover transitions.
+- Updated Hero copywriting (`lang/id/home.php` and `lang/en/home.php`) and expanded `C. burmannii` to the full botanical name `Cinnamomum burmannii (Korintje / Cassia Vera)`.

@@ -6,12 +6,12 @@ return [
     'hero' => [
         'eyebrow' => 'Cassia Indonesia · Cinnamomum burmannii',
         'title' => 'Mitra Ekspor Kayu Manis Indonesia yang Tepercaya',
-        'subtitle' => 'PT SEYRA menghubungkan sourcing dataran tinggi Kerinci dan Sumatera Barat dengan buyer rempah B2B global—di-grade sesuai standar acuan dan terverifikasi laboratorium per pengiriman.',
+        'subtitle' => 'PT SEYRA menjembatani hasil bumi Indonesia dari pegunungan yang asri di wilayah Nusantara agar bisa dinikmati oleh masyarakat maupun perusahaan yang ada di seluruh dunia yang tersertifikasi dan terverifikasi berdasarkan acuan laboratorium pengujian.',
         'primary_cta' => 'Minta Penawaran',
         'secondary_cta' => 'Lihat Spesifikasi',
         'image_alt' => 'Batang kayu manis Korintje Indonesia kupasan bersih (Cinnamomum burmannii) di atas batu slate gelap dan kayu hangat',
         'snapshot' => [
-            'species' => 'C. burmannii (Korintje / Cassia Vera)',
+            'species' => 'Cinnamomum burmannii (Korintje / Cassia Vera)',
             'moisture' => 'Kadar air ≤ 12.0% pra-stuffing',
             'terms' => 'FOB / CFR / CIF · T/T & L/C',
         ],

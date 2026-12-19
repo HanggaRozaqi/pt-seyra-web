@@ -6,12 +6,12 @@ return [
     'hero' => [
         'eyebrow' => 'Indonesian Cassia · Cinnamomum burmannii',
         'title' => 'Trusted Indonesian Cinnamon Export Partner',
-        'subtitle' => 'PT SEYRA connects disciplined highland sourcing in Kerinci and West Sumatra with global B2B spice buyers—graded to published benchmarks and verified per shipment.',
+        'subtitle' => 'PT SEYRA connects Indonesian agricultural products from the beautiful mountains in the archipelago so that they can be enjoyed by communities and companies throughout the world, certified and verified based on laboratory testing references.',
         'primary_cta' => 'Request Quotation',
         'secondary_cta' => 'Explore Specifications',
         'image_alt' => 'Clean-scraped Indonesian Korintje cinnamon sticks (Cinnamomum burmannii) arranged on dark slate and warm wood',
         'snapshot' => [
-            'species' => 'C. burmannii (Korintje / Cassia Vera)',
+            'species' => 'Cinnamomum burmannii (Korintje / Cassia Vera)',
             'moisture' => 'Moisture ≤ 12.0% pre-stuffing',
             'terms' => 'FOB / CFR / CIF · T/T & L/C',
         ],

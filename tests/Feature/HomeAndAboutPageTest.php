@@ -15,6 +15,8 @@ class HomeAndAboutPageTest extends TestCase
 
             $response->assertOk();
             $response->assertSee('Cinnamomum burmannii');
+            $response->assertSee('Cinnamomum burmannii (Korintje / Cassia Vera)');
+            $response->assertDontSee('C. burmannii');
             $response->assertSee('KA / Vera AA-AAA');
             $response->assertSee('12.0%');
             $response->assertSee('46319');
