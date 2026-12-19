@@ -53,27 +53,23 @@ return [
     ],
 
     'process' => [
-        'eyebrow' => 'Hulu hingga kontainer',
-        'title' => 'Empat kontrol disiplin sebelum pengiriman',
-        'subtitle' => 'Sourcing transparan dan verifikasi laboratorium yang dirancang untuk kepatuhan keamanan pangan global.',
+        'eyebrow' => 'Cara kami bekerja',
+        'title' => 'Model kemitraan pasokan yang terukur',
+        'subtitle' => 'PT SEYRA membangun rantai pasok kayu manis Indonesia bersama mitra pemasok lokal terkurasi dan laboratorium pengujian independen.',
         'image_alt' => 'Lanskap perkebunan kayu manis dataran tinggi berkabut pagi di koridor Kerinci dan Sumatera Barat, Indonesia',
         'image_badge' => 'Koridor Dataran Tinggi Kerinci (Jambi) – Sumatera Barat',
         'steps' => [
             [
-                'title' => 'Sourcing dataran tinggi single-origin',
-                'description' => 'Kulit Cinnamomum burmannii matang dikumpulkan dari koridor Kerinci–Sumatera Barat.',
+                'title' => 'Kemitraan pemasok lokal',
+                'description' => 'Bekerja sama dengan petani dan pemasok terkurasi di koridor Kerinci–Sumatera Barat untuk menjaga kejelasan asal Cinnamomum burmannii.',
             ],
             [
-                'title' => 'Pengerokan bersih & grading presisi',
-                'description' => 'Pengerokan kulit luar membantu menekan risiko timbal (Pb) sebelum sortir KA, KB, broken, dan bubuk.',
+                'title' => 'Kurasi mutu & uji independen',
+                'description' => 'Menyelaraskan pemilihan grade dan kadar air bersama mitra pasokan, dilengkapi verifikasi melalui laboratorium pihak ketiga terakreditasi.',
             ],
             [
-                'title' => 'Verifikasi lab terakreditasi KAN / ISO 17025',
-                'description' => 'COA per pengiriman meliputi kadar air, minyak atsiri, logam berat (Pb/Cd), aflatoksin, dan Salmonella.',
-            ],
-            [
-                'title' => 'Pengemasan ekspor & rilis kepabeanan',
-                'description' => 'Pemuatan FCL/LCL didukung Commercial Invoice, Packing List, PEB, COO, COA, Fitosanitari Barantin, dan B/L.',
+                'title' => 'Koordinasi sampel & kepatuhan dagang',
+                'description' => 'Menyiapkan komunikasi spesifikasi, sampel evaluasi, serta koordinasi dokumen perdagangan resmi sesuai kebutuhan pasar tujuan.',
             ],
         ],
     ],

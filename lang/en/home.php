@@ -53,27 +53,23 @@ return [
     ],
 
     'process' => [
-        'eyebrow' => 'Origin to container',
-        'title' => 'Four disciplined controls before shipment',
-        'subtitle' => 'Transparent sourcing and laboratory verification designed for international food-safety compliance.',
+        'eyebrow' => 'How we work',
+        'title' => 'A disciplined, partnership-led sourcing model',
+        'subtitle' => 'PT SEYRA builds its Indonesian cinnamon supply chain alongside vetted local suppliers and independent testing laboratories.',
         'image_alt' => 'Misty morning terraced cinnamon agroforestry highlands in Kerinci and West Sumatra, Indonesia',
         'image_badge' => 'Kerinci (Jambi) – West Sumatra Highland Corridor',
         'steps' => [
             [
-                'title' => 'Single-origin highland sourcing',
-                'description' => 'Mature Cinnamomum burmannii bark collected from the Kerinci–West Sumatra corridor.',
+                'title' => 'Local supplier partnerships',
+                'description' => 'Working with vetted farmers and suppliers across the Kerinci–West Sumatra corridor to preserve clear Cinnamomum burmannii origin.',
             ],
             [
-                'title' => 'Clean scraping & precision grading',
-                'description' => 'Outer-bark scraping reduces surface lead (Pb) risk before sorting into KA, KB, broken, and powder.',
+                'title' => 'Quality alignment & independent testing',
+                'description' => 'Aligning grade selection and moisture targets with supply partners, backed by verification through accredited third-party laboratories.',
             ],
             [
-                'title' => 'KAN / ISO 17025 lab verification',
-                'description' => 'Per-shipment COA covering moisture, volatile oil, heavy metals (Pb/Cd), aflatoxins, and Salmonella.',
-            ],
-            [
-                'title' => 'Export packing & customs release',
-                'description' => 'FCL/LCL loading supported by Commercial Invoice, Packing List, PEB, COO, COA, Barantin Phytosanitary, and B/L.',
+                'title' => 'Sample & trade compliance coordination',
+                'description' => 'Managing specification alignment, evaluation samples, and official trade documentation tailored to destination-market requirements.',
             ],
         ],
     ],
