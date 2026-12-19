@@ -12,10 +12,30 @@
     $tabs = __('pages.rfq.create.tabs');
     $tabs = is_array($tabs) ? $tabs : [];
 
+    $defaultTabKey = array_key_exists('buyer', $tabs) ? 'buyer' : (string) array_key_first($tabs);
+    $defaultTab = is_array($tabs[$defaultTabKey] ?? null) ? $tabs[$defaultTabKey] : [];
+    $defaultTopics = is_array($defaultTab['topics'] ?? null) ? $defaultTab['topics'] : [];
+    $defaultTopic = is_string($defaultTopics[0] ?? null) ? $defaultTopics[0] : '';
+    $defaultOutputLabels = is_array($defaultTab['output_labels'] ?? null) ? $defaultTab['output_labels'] : [];
+
+    $initialSubject = (is_string($defaultTab['subject_prefix'] ?? null) ? $defaultTab['subject_prefix'] : '').$defaultTopic;
+    $initialBody = implode("\n", [
+        ($defaultOutputLabels[0] ?? 'Name').': -',
+        ($defaultOutputLabels[1] ?? 'Location').': -',
+        ($defaultOutputLabels[2] ?? 'Topic').': '.($defaultTopic !== '' ? $defaultTopic : '-'),
+        ($defaultOutputLabels[3] ?? 'Volume').': -',
+        ($defaultOutputLabels[4] ?? 'Notes').': -',
+    ]);
+    $initialMailto = 'mailto:'.$email.'?subject='.rawurlencode($initialSubject).'&body='.rawurlencode($initialBody);
+    $initialWhatsapp = $hasOfficialPhone
+        ? 'https://wa.me/'.$phoneDigits.'?text='.rawurlencode($initialSubject."\n\n".$initialBody)
+        : '';
+
     $steps = __('pages.rfq.create.steps');
     $steps = is_array($steps) ? $steps : [];
 
     $composerConfig = [
+        'defaultTab' => $defaultTabKey,
         'email' => $email,
         'whatsappDigits' => $hasOfficialPhone ? $phoneDigits : '',
         'tabs' => $tabs,
@@ -40,93 +60,30 @@
         </div>
     </section>
 
-    {{-- Section 2: Interactive 2-tab inquiry composer + minimalist sidebar --}}
+    {{-- Section 2: SSR + CSP-safe 2-tab inquiry composer + minimalist sidebar --}}
     <section class="bg-white py-12 sm:py-16">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-            <div
-                class="lg:col-span-7"
-                x-data="{
-                    config: @js($composerConfig),
-                    activeTab: 'buyer',
-                    name: '',
-                    location: '',
-                    topic: '',
-                    volume: '',
-                    message: '',
-                    copied: false,
-                    init() {
-                        this.resetTopic();
-                    },
-                    get current() {
-                        return this.config.tabs[this.activeTab] || this.config.tabs.buyer;
-                    },
-                    switchTab(tabKey) {
-                        if (this.activeTab === tabKey) return;
-                        this.activeTab = tabKey;
-                        this.name = '';
-                        this.location = '';
-                        this.volume = '';
-                        this.message = '';
-                        this.copied = false;
-                        this.resetTopic();
-                    },
-                    resetTopic() {
-                        const topics = this.current.topics || [];
-                        this.topic = topics.length > 0 ? topics[0] : '';
-                    },
-                    get formattedSubject() {
-                        return (this.current.subject_prefix || '') + (this.topic || '');
-                    },
-                    get formattedBody() {
-                        const labels = this.current.output_labels || ['Name', 'Location', 'Topic', 'Volume', 'Notes'];
-                        return [
-                            labels[0] + ': ' + (this.name.trim() || '-'),
-                            labels[1] + ': ' + (this.location.trim() || '-'),
-                            labels[2] + ': ' + (this.topic || '-'),
-                            labels[3] + ': ' + (this.volume.trim() || '-'),
-                            labels[4] + ': ' + (this.message.trim() || '-'),
-                        ].join('\n');
-                    },
-                    get mailtoUrl() {
-                        return 'mailto:' + this.config.email
-                            + '?subject=' + encodeURIComponent(this.formattedSubject)
-                            + '&body=' + encodeURIComponent(this.formattedBody);
-                    },
-                    get whatsappUrl() {
-                        if (!this.config.whatsappDigits) return '#';
-                        return 'https://wa.me/' + this.config.whatsappDigits
-                            + '?text=' + encodeURIComponent(this.formattedSubject + '\n\n' + this.formattedBody);
-                    },
-                    copyMessage() {
-                        const fullText = this.formattedSubject + '\n\n' + this.formattedBody;
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            navigator.clipboard.writeText(fullText).catch(() => {});
-                        }
-                        this.copied = true;
-                        setTimeout(() => { this.copied = false; }, 2000);
-                    }
-                }"
-            >
+            <div class="lg:col-span-7" data-rfq-composer>
+                <script type="application/json" data-rfq-config>@json($composerConfig)</script>
+
                 <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     {{ __('pages.rfq.create.tab_heading') }}
                 </p>
 
                 <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2" role="tablist" aria-label="{{ __('pages.rfq.create.tab_heading') }}">
                     @foreach ($tabs as $tabKey => $tab)
+                        @php($isActive = $tabKey === $defaultTabKey)
                         <button
                             type="button"
                             role="tab"
-                            :aria-selected="(activeTab === '{{ $tabKey }}').toString()"
-                            @click="switchTab('{{ $tabKey }}')"
-                            :class="activeTab === '{{ $tabKey }}'
-                                ? 'border-seyra-navy bg-seyra-navy text-white shadow-sm'
-                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'"
-                            class="flex flex-col items-start rounded-xl border px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green"
+                            data-rfq-tab="{{ $tabKey }}"
+                            aria-selected="{{ $isActive ? 'true' : 'false' }}"
+                            class="flex flex-col items-start rounded-xl border px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green {{ $isActive ? 'border-seyra-navy bg-seyra-navy text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50' }}"
                         >
                             <span class="text-sm font-semibold">{{ $tab['title'] ?? '' }}</span>
                             <span
-                                :class="activeTab === '{{ $tabKey }}' ? 'text-slate-200' : 'text-slate-500'"
-                                class="mt-0.5 text-xs"
+                                data-rfq-tab-desc
+                                class="mt-0.5 text-xs {{ $isActive ? 'text-slate-200' : 'text-slate-500' }}"
                             >
                                 {{ $tab['description'] ?? '' }}
                             </span>
@@ -136,28 +93,34 @@
 
                 <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <p
+                        data-rfq-note
                         class="mb-5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs leading-5 text-slate-600"
-                        x-text="current.note"
-                    ></p>
+                    >
+                        {{ $defaultTab['note'] ?? '' }}
+                    </p>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="inquiry-name" class="block text-xs font-semibold text-slate-700" x-text="current.name_label"></label>
+                            <label for="inquiry-name" data-rfq-label="name" class="block text-xs font-semibold text-slate-700">
+                                {{ $defaultTab['name_label'] ?? '' }}
+                            </label>
                             <input
                                 id="inquiry-name"
                                 type="text"
-                                x-model="name"
-                                :placeholder="current.name_placeholder"
+                                data-rfq-input="name"
+                                placeholder="{{ $defaultTab['name_placeholder'] ?? '' }}"
                                 class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-seyra-green focus:ring-2 focus:ring-seyra-green/20"
                             >
                         </div>
                         <div>
-                            <label for="inquiry-location" class="block text-xs font-semibold text-slate-700" x-text="current.location_label"></label>
+                            <label for="inquiry-location" data-rfq-label="location" class="block text-xs font-semibold text-slate-700">
+                                {{ $defaultTab['location_label'] ?? '' }}
+                            </label>
                             <input
                                 id="inquiry-location"
                                 type="text"
-                                x-model="location"
-                                :placeholder="current.location_placeholder"
+                                data-rfq-input="location"
+                                placeholder="{{ $defaultTab['location_placeholder'] ?? '' }}"
                                 class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-seyra-green focus:ring-2 focus:ring-seyra-green/20"
                             >
                         </div>
@@ -165,44 +128,50 @@
 
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="inquiry-topic" class="block text-xs font-semibold text-slate-700" x-text="current.topic_label"></label>
+                            <label for="inquiry-topic" data-rfq-label="topic" class="block text-xs font-semibold text-slate-700">
+                                {{ $defaultTab['topic_label'] ?? '' }}
+                            </label>
                             <select
                                 id="inquiry-topic"
-                                x-model="topic"
+                                data-rfq-input="topic"
                                 class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-seyra-green focus:ring-2 focus:ring-seyra-green/20"
                             >
-                                <template x-for="item in (current.topics || [])" :key="item">
-                                    <option :value="item" x-text="item"></option>
-                                </template>
+                                @foreach ($defaultTopics as $topicOption)
+                                    <option value="{{ $topicOption }}">{{ $topicOption }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
-                            <label for="inquiry-volume" class="block text-xs font-semibold text-slate-700" x-text="current.volume_label"></label>
+                            <label for="inquiry-volume" data-rfq-label="volume" class="block text-xs font-semibold text-slate-700">
+                                {{ $defaultTab['volume_label'] ?? '' }}
+                            </label>
                             <input
                                 id="inquiry-volume"
                                 type="text"
-                                x-model="volume"
-                                :placeholder="current.volume_placeholder"
+                                data-rfq-input="volume"
+                                placeholder="{{ $defaultTab['volume_placeholder'] ?? '' }}"
                                 class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-seyra-green focus:ring-2 focus:ring-seyra-green/20"
                             >
                         </div>
                     </div>
 
                     <div class="mt-4">
-                        <label for="inquiry-message" class="block text-xs font-semibold text-slate-700" x-text="current.message_label"></label>
+                        <label for="inquiry-message" data-rfq-label="message" class="block text-xs font-semibold text-slate-700">
+                            {{ $defaultTab['message_label'] ?? '' }}
+                        </label>
                         <textarea
                             id="inquiry-message"
                             rows="3"
-                            x-model="message"
-                            :placeholder="current.message_placeholder"
+                            data-rfq-input="message"
+                            placeholder="{{ $defaultTab['message_placeholder'] ?? '' }}"
                             class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-seyra-green focus:ring-2 focus:ring-seyra-green/20"
                         ></textarea>
                     </div>
 
                     <div class="mt-6 flex flex-wrap items-center gap-3">
                         <a
-                            :href="mailtoUrl"
-                            href="mailto:{{ $email }}"
+                            data-rfq-mailto
+                            href="{{ $initialMailto }}"
                             class="inline-flex items-center justify-center gap-2 rounded-lg bg-seyra-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-seyra-green-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green"
                         >
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -214,8 +183,8 @@
 
                         @if ($hasOfficialPhone)
                             <a
-                                :href="whatsappUrl"
-                                href="https://wa.me/{{ $phoneDigits }}"
+                                data-rfq-whatsapp
+                                href="{{ $initialWhatsapp }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green"
@@ -226,11 +195,11 @@
 
                         <button
                             type="button"
-                            @click="copyMessage()"
+                            data-rfq-copy
                             class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-seyra-navy transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seyra-green"
                         >
-                            <span x-show="!copied">{{ __('pages.rfq.create.actions.copy') }}</span>
-                            <span x-show="copied" x-cloak class="text-seyra-green-dark">{{ __('pages.rfq.create.actions.copied') }}</span>
+                            <span data-rfq-copy-default>{{ __('pages.rfq.create.actions.copy') }}</span>
+                            <span data-rfq-copy-done class="hidden text-seyra-green-dark">{{ __('pages.rfq.create.actions.copied') }}</span>
                         </button>
                     </div>
 
@@ -241,9 +210,9 @@
                         <div class="mt-3 space-y-2 border-t border-slate-200 pt-3 font-mono text-xs text-slate-700">
                             <p>
                                 <span class="font-semibold text-slate-500">{{ __('pages.rfq.create.preview_subject_label') }}:</span>
-                                <span class="text-seyra-navy-dark" x-text="formattedSubject"></span>
+                                <span class="text-seyra-navy-dark" data-rfq-preview-subject>{{ $initialSubject }}</span>
                             </p>
-                            <pre class="whitespace-pre-wrap rounded-lg bg-white p-3 text-xs leading-5 text-slate-700 ring-1 ring-slate-200" x-text="formattedBody"></pre>
+                            <pre class="whitespace-pre-wrap rounded-lg bg-white p-3 text-xs leading-5 text-slate-700 ring-1 ring-slate-200" data-rfq-preview-body>{{ $initialBody }}</pre>
                         </div>
                     </details>
                 </div>
